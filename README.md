@@ -30,6 +30,13 @@ Save locations: Windows `%localappdata%\GeometryDash`, Android (Geode) `Android/
   - Aliases are searchable. Keys that are not documented are left unlabelled.
 - Export `.dat` (same format it was opened in), XML, or JSON (numbers and booleans keep their types)
 
+## Added in the merged version
+- Icon picker (player icons and colours), achievements, gauntlets and official levels dialogs, command palette (Ctrl+K), demo save, in-app help
+- **Level Progress** window: normal %, practice %, 3 coins and completed for every official level, with 100% buttons
+- **Unlock Icons** window: unlock or lock whole sets (cubes, ships, balls, UFOs, waves, robots, spiders, swings, jetpacks, colours)
+- **Edit Progress** button on every level in `GLM_01` (official level progress), `GLM_03`, `GLM_10`, `GLM_16`: edit Normal mode %, Practice mode % and the 3 coins
+- Icons are only shown next to things you edit (stats, shards, keys, icons, achievements). Buttons, dialogs and the help panel have no icons
+
 ## Limits
 - macOS saves (AES) are not supported
 - JSON export lists numeric-looking keys first, because JavaScript objects order them that way
@@ -37,4 +44,4 @@ Save locations: Windows `%localappdata%\GeometryDash`, Android (Geode) `Android/
 
 ## Credits
 - Key and slot names come from [GD Docs](https://boomlings.dev/resources/client/gamesave).
-- Fonts: Torus (you can find it at `./resources/fonts.Torus.otf`)
+- Fonts: Poppins (you can find it at `./resources/fonts/`)

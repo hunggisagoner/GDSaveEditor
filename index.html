@@ -1,146 +1,564 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101112">
-  <script>try{var t=localStorage.getItem("gdse-theme");if(!t&&matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name=theme-color]').content="#f1f3ee"}}catch(e){}</script>
-  <title>GDSaveEditor</title>
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="16x16" href="resources/icons/favicon-16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="resources/icons/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="resources/icons/icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="resources/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">GDSave<span class="brand-light">Editor</span></div>
-      <div class="actions">
-        <button class="btn btn-quiet theme-btn" id="themeBtn" title="Switch dark / light theme" aria-label="Switch dark / light theme"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-        <button class="btn btn-quiet always" id="helpBtn" title="How to use this editor">Help</button>
-        <button class="btn btn-quiet" id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button>
-        <button class="btn btn-quiet" id="redoBtn" disabled title="Redo (Ctrl+Y)">Redo</button>
-        <button class="btn btn-outline" id="exportJsonBtn" title="Edited save as JSON (types preserved)">Export JSON</button>
-        <button class="btn btn-outline" id="exportXmlBtn" title="Readable XML for inspection">Export XML</button>
-        <button class="btn btn-outline" id="exportDatBtn" title="Re-encrypted save the game can read">Export .dat (GD format)</button>
-        <button class="btn btn-primary" id="browseBtn">Open file</button>
-      </div>
-    </header>
-
-    <main>
-      <input type="file" id="fileInput" accept=".dat,.xml,.txt,application/octet-stream,text/plain" hidden>
-
-      <section class="drop" id="dropZone">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
-        <h1>Drop a save file here</h1>
-        <p>CCGameManager.dat or CCLocalLevels.dat. Everything is decoded in your browser; keep a backup of the original before editing.</p>
-        <button class="btn btn-primary" id="dropBrowse">Choose file</button>
-      </section>
-
-      <section class="panel" id="dataPanel" hidden>
-        <div class="panel-head">
-          <div class="file-info"><span class="file-dot"></span><div><strong id="fileName"></strong><small id="fileMeta"></small></div></div>
-          <div class="panel-tools">
-            <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="searchInput" type="search" placeholder="Search keys or values" autocomplete="off" aria-label="Search"><kbd>/</kbd></label>
-            <button class="btn btn-primary" id="quickBtn" hidden title="Edit orbs, keys, diamonds, shards, demons and more">Quick stats</button>
-            <button class="btn btn-outline" id="addKeyBtn">Add key</button>
-            <button class="btn btn-quiet" id="collapseBtn" hidden>Collapse all</button>
-            <button class="btn btn-quiet" id="openBtn" hidden>Open all</button>
-            <select id="typeFilter" aria-label="Filter by type">
-              <option value="all">All types</option><option value="text">Text</option><option value="number">Numbers</option><option value="bool">Booleans</option><option value="empty">Empty</option>
-            </select>
-          </div>
-        </div>
-        <div class="stats" id="statsBar" hidden></div>
-        <div class="warnbar" id="warnBar" hidden>
-          <span id="warnText"></span>
-          <button class="btn btn-outline" id="warnFixBtn">Reset flags</button>
-          <button class="btn btn-quiet" id="warnHideBtn">Dismiss</button>
-        </div>
-        <div class="selbar" id="selBar" hidden>
-          <span class="sel-count" id="selCount"></span>
-          <button class="btn btn-primary" id="bulkEditBtn">Edit selected</button>
-          <button class="btn btn-quiet" id="selVisibleBtn">Select all shown</button>
-          <button class="btn btn-quiet" id="selClearBtn">Clear</button>
-        </div>
-        <div class="table-wrap" id="tableWrap">
-          <table>
-            <colgroup><col class="sel-col"><col class="key-col"><col><col class="type-col"><col class="action-col"></colgroup>
-            <thead><tr><th class="sel-col"><input type="checkbox" id="selAll" class="sel-box" aria-label="Select all shown values" title="Select all shown values"></th><th>Key</th><th>Value</th><th class="type-col">Type</th><th></th></tr></thead>
-            <tbody id="dataBody"></tbody>
-          </table>
-        </div>
-        <div class="panel-foot"><span id="resultText"></span><span>Hover a value to see it in full · Shift+click to select a range</span></div>
-      </section>
-    </main>
-    <footer>
-      <span>This website is 100% offline. This means files are processed locally and never uploaded.</span>
-      <a class="star" href="https://github.com/itzhunggisagoner/GDSaveEditor" target="_blank" rel="noopener">This website is <b>open source</b>. If it helps you, please give it a <b>&#9733; star</b> on GitHub.</a>
-    </footer>
-  </div>
-
-  <dialog id="editDialog">
-    <form method="dialog" id="editForm">
-      <div class="dialog-head"><h2 id="editTitle">Edit value</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <label class="field-label" for="editKey">Key</label><input id="editKey" class="field" readonly>
-      <label class="field-label" for="editValue">Value</label><textarea id="editValue" class="field value-field" rows="4"></textarea>
-      <p class="field-error" id="editError" role="alert"></p>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancel</button><button class="btn btn-primary" id="saveEditBtn" value="save">Save changes</button></div>
-    </form>
-  </dialog>
-  <dialog id="helpDialog">
-    <form method="dialog">
-      <div class="dialog-head"><h2>Open the help guide?</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <p class="bulk-info">The usage guide is a Markdown file on GitHub. It will open in a new tab, and your current save stays untouched in this page.</p>
-      <p class="bulk-preview" id="helpUrl"></p>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Not now</button><button class="btn btn-primary" id="helpOpenBtn" value="open">Open on GitHub</button></div>
-    </form>
-  </dialog>
-  <dialog id="quickDialog" class="wide">
-    <form method="dialog" id="quickForm">
-      <div class="dialog-head"><h2>Quick stats</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <p class="bulk-info">Whole numbers only (0 to 2,147,483,647). Leave a field untouched to keep it. Missing stats are created in the same format the game uses.</p>
-      <div id="quickBody"></div>
-      <p class="field-error" id="quickError" role="alert"></p>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancel</button><button class="btn btn-primary" id="saveQuickBtn" value="save">Apply</button></div>
-    </form>
-  </dialog>
-  <dialog id="bulkDialog">
-    <form method="dialog" id="bulkForm">
-      <div class="dialog-head"><h2 id="bulkTitle">Edit selected</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <p class="bulk-info" id="bulkInfo"></p>
-      <label class="field-label" for="bulkMode">Action</label>
-      <select id="bulkMode" class="field">
-        <option value="set">Set all to this value</option>
-        <option value="add">Add to each number</option>
-        <option value="sub">Subtract from each number</option>
-        <option value="mul">Multiply each number by</option>
-      </select>
-      <div id="bulkValueWrap"><label class="field-label" for="bulkValue">Value</label><textarea id="bulkValue" class="field value-field" rows="3"></textarea></div>
-      <div id="bulkBoolWrap" hidden><label class="field-label" for="bulkBool">Value</label><select id="bulkBool" class="field"><option value="true">true</option><option value="false">false</option></select></div>
-      <p class="bulk-preview" id="bulkPreview"></p>
-      <p class="field-error" id="bulkError" role="alert"></p>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancel</button><button class="btn btn-primary" id="saveBulkBtn" value="save">Apply to selected</button></div>
-    </form>
-  </dialog>
-  <dialog id="addDialog">
-    <form method="dialog" id="addForm">
-      <div class="dialog-head"><h2>Add key</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
-      <label class="field-label" for="addParent">Add to</label><select id="addParent" class="field"></select>
-      <label class="field-label" for="addKey">Name</label><input id="addKey" class="field" autocomplete="off" spellcheck="false">
-      <label class="field-label" for="addType">Type</label>
-      <select id="addType" class="field"><option value="s">Text</option><option value="i">Whole number</option><option value="r">Decimal number</option><option value="b">Boolean</option><option value="d">Group (empty)</option></select>
-      <div id="addValueWrap"><label class="field-label" for="addValue">Value</label><textarea id="addValue" class="field value-field" rows="3"></textarea></div>
-      <div id="addBoolWrap" hidden><label class="field-label" for="addBool">Value</label><select id="addBool" class="field"><option value="true">true</option><option value="false">false</option></select></div>
-      <p class="field-error" id="addError" role="alert"></p>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancel</button><button class="btn btn-primary" id="saveAddBtn" value="save">Add key</button></div>
-    </form>
-  </dialog>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="codec.js"></script>
-  <script src="aliases.js"></script>
-  <script src="app.js"></script>
-</body>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+		<meta name="theme-color" content="#141415">
+		<script>
+			try{var t=localStorage.getItem("gdse-theme");if(!t&&matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name=theme-color]').content="#f1f3ee"}}catch(e){}
+		</script>
+		<title>GDSaveEditor</title>
+		<link rel="icon" href="resources/favicon.ico" sizes="any">
+		<link rel="icon" type="image/png" sizes="16x16" href="resources/icons/favicon-16.png">
+		<link rel="icon" type="image/png" sizes="32x32" href="resources/icons/favicon-32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="resources/icons/icon-192.png">
+		<link rel="apple-touch-icon" sizes="180x180" href="resources/icons/apple-touch-icon.png">
+		<link rel="stylesheet" href="styles.css">
+		<link rel="stylesheet" href="theme.css">
+	</head>
+	<body>
+		<div class="app">
+			<header class="topbar">
+				<div class="brand">GDSave<span class="brand-light">Editor</span></div>
+				<div class="actions">
+					<button class="btn btn-quiet theme-btn" id="themeBtn" title="Switch dark / light theme" aria-label="Switch dark / light theme">
+						<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"></path></svg>
+						<svg class="sun" viewBox="0 0 24 24">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+						</svg>
+					</button>
+					<button class="btn btn-quiet always" id="cmdBtn" title="Command palette (Ctrl+K)">Command Menu <kbd>Ctrl K</kbd></button>
+					<button class="btn btn-quiet always" id="helpBtn" title="Open the help panel (? or F1)">Help</button>
+					<button class="btn btn-quiet" id="undoBtn" disabled="" title="Undo (Ctrl+Z)">Undo</button>
+					<button class="btn btn-quiet" id="redoBtn" disabled="" title="Redo (Ctrl+Y)">Redo</button>
+					<button class="btn btn-outline" id="exportJsonBtn" title="Edited save as JSON (types preserved)">Export As JSON</button>
+					<button class="btn btn-outline" id="exportXmlBtn" title="Readable XML for inspection">Export As XML</button>
+					<button class="btn btn-outline" id="exportDatBtn" title="Re-encrypted save the game can read">Export Game Save (.dat)</button>
+					<button class="btn btn-primary" id="browseBtn">Open Save File</button>
+				</div>
+			</header>
+			<main>
+				<input type="file" id="fileInput" accept=".dat,.xml,.txt,application/octet-stream,text/plain" hidden="">
+				<section class="drop" id="dropZone">
+					<h1>Drop a save file here</h1>
+					<p>CCGameManager.dat or CCLocalLevels.dat. Everything is decoded in your browser; keep a backup of the original before editing.</p>
+					<div class="drop-actions">
+						<button class="btn btn-primary" id="dropBrowse">Choose Save File</button>
+						<button class="btn btn-outline" id="demoBtn" title="Open a small made-up save so you can look around without risking your own">Try Demo Save</button>
+					</div>
+					<ol class="steps">
+						<li><b>Back up</b><span>Copy your original <code>CCGameManager.dat</code> somewhere safe first.</span></li>
+						<li><b>Open And Edit</b><span>Drop the file here, then click a row to change it. Click an icon row to pick icons and colours.</span></li>
+						<li><b>Export And Replace</b><span>Press <b>Export Game Save</b>, close the game, then copy the new file over the original.</span></li>
+					</ol>
+					<details class="where">
+						<summary>Where Is My Save File?</summary>
+						<ul>
+							<li><b>Windows (Normal Or Geode):</b> <code>%LocalAppData%\GeometryDash</code> (paste it in the File Explorer address bar)</li>
+							<li><b>macOS (Normal Or Geode):</b> <code>~/Library/Application Support/GeometryDash</code></li>
+							<li><b>Android (Normal Game):</b> <code>/data/data/com.robtopx.geometryjump/</code> (needs root or a backup tool)</li>
+							<li><b>Android (Geode):</b> <code>Android/media/com.geode.launcher/save/</code> in your phone storage</li>
+							<li><b>iOS:</b> the game's <code>Documents</code> folder. For Geode or sideloaded builds open the Files app, then On My iPhone and pick the game folder. Without a jailbreak the normal App Store game does not allow this.</li>
+						</ul>
+						<p>Use <code>CCGameManager.dat</code> for stats, icons and achievements, and <code>CCLocalLevels.dat</code> for your own levels. If you cannot find the folder, search your device for <code>CCGameManager.dat</code>.</p>
+					</details>
+				</section>
+				<section class="panel" id="dataPanel" hidden="">
+					<div class="panel-head">
+						<div class="file-info">
+							<span class="file-dot"></span>
+							<div><strong id="fileName"></strong><small id="fileMeta"></small></div>
+						</div>
+						<div class="panel-tools">
+							<label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4 4"></path></svg><input id="searchInput" type="search" placeholder="Search keys or values" title="Try key:orbs  val:100  name:shard  =14  &gt;1000  &lt;5  /regex/" autocomplete="off" aria-label="Search"><kbd>/</kbd></label><button class="btn btn-primary" id="quickBtn" hidden="" title="Edit orbs, keys, diamonds, shards, demons and more">Quick Stats</button><button class="btn btn-outline" id="levelsBtn" hidden="" title="Normal %, practice % and coins of every official level">Level Progress</button><button class="btn btn-outline" id="unlockBtn" hidden="" title="Unlock or lock whole sets of icons and colours">Unlock Icons</button><button class="btn btn-outline" id="gauntletsBtn" hidden="" title="Complete gauntlets">Complete Gauntlets</button><button class="btn btn-outline" id="iconKitBtn" hidden="" title="Choose your icon and colours">Icon Picker</button><button class="btn btn-outline" id="addKeyBtn">Add Key</button><button class="btn btn-quiet" id="collapseBtn" hidden="">Collapse All</button><button class="btn btn-quiet" id="openBtn" hidden="">Expand All</button>
+							<select id="typeFilter" aria-label="Filter by type">
+								<option value="all">All Types</option>
+								<option value="text">Text</option>
+								<option value="number">Numbers</option>
+								<option value="bool">Booleans</option>
+								<option value="empty">Empty</option>
+							</select>
+						</div>
+					</div>
+					<div class="warnbar" id="warnBar" hidden="">
+						<span id="warnText"></span>
+						<button class="btn btn-outline" id="warnFixBtn">Remove Moderator Flags</button>
+						<button class="btn btn-quiet" id="warnHideBtn">Dismiss</button>
+					</div>
+					<div class="selbar" id="selBar" hidden="">
+						<span class="sel-count" id="selCount"></span>
+						<button class="btn btn-primary" id="bulkEditBtn">Edit Selected</button>
+						<button class="btn btn-quiet" id="selVisibleBtn">Select All Shown</button>
+						<button class="btn btn-quiet" id="selCopyBtn" title="Copy path and value of every selected row (Ctrl+Shift+C)">Copy</button>
+						<button class="btn btn-quiet" id="selInvertBtn" title="Invert selection (Ctrl+I)">Invert</button>
+						<button class="btn btn-quiet btn-danger" id="selDeleteBtn" title="Delete every selected value (can be undone)">Delete Selected</button>
+						<button class="btn btn-quiet" id="selClearBtn">Clear</button>
+					</div>
+					<div class="table-wrap" id="tableWrap">
+						<table>
+							<colgroup>
+								<col class="sel-col">
+								<col class="key-col">
+								<col>
+								<col class="type-col">
+								<col class="action-col">
+							</colgroup>
+							<thead>
+								<tr>
+									<th class="sel-col"><input type="checkbox" id="selAll" class="sel-box" aria-label="Select all shown values" title="Select all shown values"></th>
+									<th>Key</th>
+									<th>Value</th>
+									<th class="type-col">Type</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody id="dataBody"></tbody>
+						</table>
+					</div>
+					<div class="panel-foot">
+						<span id="resultText"></span>
+						<span>Drag a checkbox to sweep-select · Shift+click a range · double-click a value to edit · Ctrl+K commands · ? help</span>
+					</div>
+				</section>
+			</main>
+			<footer>
+				<span>This website is 100% offline. This means files are processed locally and never uploaded.</span>
+				<a class="star" href="https://github.com/itzhunggisagoner/GDSaveEditor" target="_blank" rel="noopener">This website is <b>open source</b>. If it helps you, please give it a <b>★ star</b> on GitHub.</a>
+			</footer>
+		</div>
+		<dialog id="editDialog">
+			<form method="dialog" id="editForm">
+				<div class="dialog-head">
+					<h2 id="editTitle">
+						<span class="ttxt">Edit value</span>
+					</h2>
+					<button class="icon-btn" value="cancel" aria-label="Close">×</button>
+				</div>
+				<label class="field-label" for="editKey">Key</label><input id="editKey" class="field" readonly=""><label class="field-label" for="editValue">Value</label>
+				<textarea id="editValue" class="field value-field" rows="4"></textarea>
+				<p class="field-error" id="editError" role="alert"></p>
+				<div class="dialog-actions">
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveEditBtn" value="save">Save Changes</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="helpDrawer" class="drawer" aria-labelledby="helpTitle">
+			<div class="drawer-head">
+				<div>
+					<h2 id="helpTitle">Help</h2>
+					<p>Everything runs in your browser. Nothing is uploaded.</p>
+				</div>
+				<button class="icon-btn" id="helpClose" aria-label="Close help">×</button>
+			</div>
+			<nav class="tabs" id="helpTabs" role="tablist">
+				<button role="tab" data-tab="start" class="on">Start</button>
+				<button role="tab" data-tab="select">Selecting</button>
+				<button role="tab" data-tab="edit">Editing</button>
+				<button role="tab" data-tab="reward">Rewards</button>
+				<button role="tab" data-tab="search">Search</button>
+				<button role="tab" data-tab="keys">Shortcuts</button>
+				<button role="tab" data-tab="safe">Safety</button>
+			</nav>
+			<div class="drawer-body" id="helpBody">
+				<section data-sec="start">
+					<h3>1 · Open Your Save</h3>
+					<p>Drop <code>CCGameManager.dat</code> (stats, icons, settings, chests) or <code>CCLocalLevels.dat</code> (your own levels) on the page. Not sure where they are? Open <b>Where Is My Save File?</b> on the start screen: it lists Windows, macOS, Android, Geode and iOS folders.</p>
+					<h3>2 · Change Things</h3>
+					<p>Use <b>Quick stats</b> for orbs, keys, shards and diamonds, or edit any row by hand.</p>
+					<ul>
+						<li><b>Icons and colours:</b> click a row such as <code>playerShip</code> or <code>playerColor</code> to open the icon picker. It shows your own icon.</li>
+						<li><b>Level progress:</b> in <code>GLM_01</code> (official level progress) press <b>Edit Progress</b> on a level to change its Normal %, Practice % and coins.</li>
+						<li><b>Achievements:</b> click the <code>reportedAchievements</code> group to tick achievements and unlock their rewards.</li>
+						<li><b>Not sure?</b> Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want, or try the demo save.</li>
+					</ul>
+					<h3>3 · Export</h3>
+					<p><b>Export Game Save</b> gives a file the game can read. Close Geometry Dash, copy the file over the original, then start the game. Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to export quickly.</p>
+					<div class="help-cta">
+						<button class="btn btn-outline" data-cmd="open">Open A Save File</button>
+						<button class="btn btn-quiet" data-tab-go="keys">See Shortcuts →</button>
+					</div>
+				</section>
+				<section data-sec="select" hidden>
+					<h3>Checkboxes</h3>
+					<ul>
+						<li><b>Click</b> a checkbox to toggle one row.</li>
+						<li><b>Hold and drag</b> up or down over the checkbox column to sweep-select. The table scrolls by itself near the edges. If you start on a ticked row, the sweep unticks.</li>
+						<li><b>Shift+click</b> selects everything from the last row you touched.</li>
+						<li>A <b>group checkbox</b> selects every value inside the group, even when it is folded. A dash means only some are selected.</li>
+					</ul>
+					<h3>What You Can Do With A Selection</h3>
+					<ul>
+						<li><b>Edit selected</b>: set, add, subtract, multiply or replace across all rows.</li>
+						<li><b>Copy</b>: path and value of each row as text.</li>
+						<li><b>Invert</b> and <b>Delete selected</b> (Undo brings them back).</li>
+					</ul>
+				</section>
+				<section data-sec="edit" hidden>
+					<ul>
+						<li><b>Double-click</b> a value, or use the pencil, to edit it. Booleans and numbers are checked before saving.</li>
+						<li><b>+</b> on a group adds a key inside it. <b>Add key</b> in the toolbar adds one at the top level.</li>
+						<li>Every change can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>. <b>Revert all changes</b> is in the command palette.</li>
+						<li>Stats are whole numbers from 0 to 2,147,483,647.</li>
+						<li>Small grey text under a key is its meaning. Small green text next to a value explains what that value means (for example the reward item type).</li>
+					</ul>
+				</section>
+				<section data-sec="search" hidden>
+					<p>Type in the search box (<kbd>/</kbd>). Plain text matches keys, meanings and values. Operators narrow it down:</p>
+					<table class="mini">
+						<tr>
+							<td><code>key:gv_</code></td>
+							<td>key contains text</td>
+						</tr>
+						<tr>
+							<td><code>name:shard</code></td>
+							<td>meaning contains text</td>
+						</tr>
+						<tr>
+							<td><code>val:100</code></td>
+							<td>value contains text</td>
+						</tr>
+						<tr>
+							<td><code>=14</code></td>
+							<td>key, meaning or value is exactly 14</td>
+						</tr>
+						<tr>
+							<td><code>&gt;1000</code> <code>&lt;5</code> <code>&gt;=7</code> <code>&lt;=7</code></td>
+							<td>numeric value compare</td>
+						</tr>
+						<tr>
+							<td><code>/gv_0?\d+/</code></td>
+							<td>regular expression</td>
+						</tr>
+					</table>
+					<p>The type filter next to the box combines with the search. <kbd>Esc</kbd> in the box clears it.</p>
+				</section>
+				<section data-sec="keys" hidden>
+					<table class="mini keys">
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>K</kbd></td>
+							<td>Command palette and jump to any key</td>
+						</tr>
+						<tr>
+							<td><kbd>?</kbd> / <kbd>F1</kbd></td>
+							<td>This help</td>
+						</tr>
+						<tr>
+							<td><kbd>/</kbd></td>
+							<td>Focus search</td>
+						</tr>
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>S</kbd></td>
+							<td>Export .dat</td>
+						</tr>
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>Z</kbd> · <kbd>Ctrl</kbd> <kbd>Y</kbd></td>
+							<td>Undo · Redo</td>
+						</tr>
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>A</kbd></td>
+							<td>Select all shown</td>
+						</tr>
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>I</kbd></td>
+							<td>Invert selection</td>
+						</tr>
+						<tr>
+							<td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td>
+							<td>Copy selected rows</td>
+						</tr>
+						<tr>
+							<td><kbd>Esc</kbd></td>
+							<td>Clear selection, close panels</td>
+						</tr>
+						<tr>
+							<td>Double-click</td>
+							<td>Edit a value</td>
+						</tr>
+					</table>
+				</section>
+				<section data-sec="safe" hidden>
+					<ul>
+						<li><b>Back up first.</b> Copy the original <code>.dat</code> somewhere safe before replacing it.</li>
+						<li>Close Geometry Dash before replacing files, or it will overwrite your changes when it exits.</li>
+						<li>Moderator flags (<code>hasRP</code>, <code>hasDRP</code>) trigger a warning because they unlock moderator tools in-game.</li>
+						<li>Unknown keys have no meaning text. Edit them only if you know what they do.</li>
+						<li>The page warns you before closing it with edits you have not exported.</li>
+					</ul>
+					<p class="note">Open source: <a href="https://github.com/itzhunggisagoner/GDSaveEditor" target="_blank" rel="noopener">GitHub</a></p>
+				</section>
+			</div>
+		</dialog>
+		<dialog id="palette" class="palette" aria-label="Command palette">
+			<div class="pal-top">
+				<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4 4"></path></svg>
+				<input id="palInput" type="text" placeholder="Type a command, or a key to jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palList">
+				<kbd>Esc</kbd>
+			</div>
+			<ul id="palList" role="listbox"></ul>
+		</dialog>
+		<dialog id="quickDialog" class="wide">
+			<form method="dialog" id="quickForm">
+				<div class="dialog-head">
+					<h2>Quick Stats</h2>
+					<button class="icon-btn" value="cancel" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info">Whole numbers only (0 to 2,147,483,647). Leave a field untouched to keep it. Missing stats are created in the same format the game uses.</p>
+				<div class="quick-tools">
+					<input class="field" id="quickFilter" type="search" placeholder="Filter stats…" autocomplete="off">
+					<select class="field" id="quickMode" title="Set: replace values. Add: typed numbers are added to the current value.">
+						<option value="set">Mode: Set Value</option>
+						<option value="add">Mode: Add To Current</option>
+					</select>
+					<select class="field" id="quickPreset">
+						<option value="">Presets…</option>
+						<option value="maxcur">Max Orbs, Diamonds, Keys</option>
+						<option value="shards1000">All Shards = 1,000</option>
+						<option value="shards+100">All Shards +100</option>
+						<option value="shards0">All Shards = 0</option>
+						<option value="reset">Reset All Fields</option>
+					</select>
+					<button type="button" class="btn btn-outline" id="quickPresetBtn">Run</button>
+				</div>
+				<div class="quick-tools">
+					<input class="field" id="quickAddKey" type="text" inputmode="numeric" placeholder="Add stat by key (e.g. 14)" autocomplete="off">
+					<input class="field" id="quickAddVal" type="text" inputmode="numeric" placeholder="Value (optional)" autocomplete="off">
+					<button type="button" class="btn btn-outline" id="quickAddBtn">Add Field</button>
+				</div>
+				<div id="quickBody"></div>
+				<p class="field-error" id="quickError" role="alert"></p>
+				<div class="dialog-actions">
+					<span class="bulk-info" id="quickChanged" style="margin-right:auto">No changes</span>
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveQuickBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="kitDialog" class="wide">
+			<form method="dialog" id="kitForm">
+				<div class="dialog-head">
+					<h2>Icon Picker</h2>
+					<button type="button" class="icon-btn" id="kitClose" aria-label="Close">×</button>
+				</div>
+				<div class="kit-top">
+					<div class="kit-preview" id="kitPrev"><canvas id="kitBig" width="160" height="160"></canvas><div class="bulk-info" id="kitName"></div><div class="kit-modes" id="kitModes"></div><div class="kit-pbtns"><button type="button" class="btn btn-quiet" id="kitBg">Background</button><button type="button" class="btn btn-quiet" id="kitPng">PNG</button></div></div>
+					<div class="kit-colors" id="kitColors"></div>
+				</div>
+				<div class="kit-tabs" id="kitTabs" role="tablist"></div>
+				<div class="kit-fire" id="kitFire" hidden></div>
+				<div class="kit-grid" id="kitGrid"></div>
+				<label class="check-row"><input type="checkbox" id="kitActive"> Also make this the selected icon type (playerIconType)</label>
+				<div class="dialog-actions">
+					<span class="bulk-info" id="kitInfo" style="margin-right:auto"></span>
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveKitBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="achDialog" class="wide ach-dialog">
+			<form method="dialog" id="achForm">
+				<div class="dialog-head">
+					<h2>Achievements</h2>
+					<button type="button" class="icon-btn" id="achClose" aria-label="Close">×</button>
+				</div>
+				<div class="ach-tools">
+					<input class="field" id="achSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search achievements">
+					<div class="seg" id="achFilter"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="done">Done</button><button type="button" data-f="todo">Not Done</button></div>
+					<button type="button" class="btn btn-quiet" id="achAll">Complete Shown</button>
+					<button type="button" class="btn btn-quiet" id="achNone">Clear Shown</button>
+				</div>
+				<div class="ach-body">
+					<div class="ach-cats" id="achCats"></div>
+					<div class="ach-list" id="achList"></div>
+				</div>
+				<div class="dialog-actions">
+					<span class="bulk-info" id="achInfo" style="margin-right:auto"></span>
+					<label class="check-row" style="margin:0"><input type="checkbox" id="achUnlock" checked> Unlock rewards</label>
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveAchBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="gauntletsDialog" class="wide">
+			<form method="dialog" id="gauntletsForm">
+				<div class="dialog-head">
+					<h2>Complete Gauntlets</h2>
+					<button type="button" class="icon-btn" id="gauntletsClose" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info">Tap the gauntlets you have completed. Each one marks its 5 levels as completed. No stats are changed: edit Completed gauntlets in Quick stats yourself if you want the number to match.</p>
+				<div class="quick-tools">
+					<button type="button" class="btn btn-outline" id="gauntletAll">Complete All</button>
+					<button type="button" class="btn btn-quiet" id="gauntletNone">Clear All</button>
+				</div>
+				<div class="gaunt-grid" id="gauntletGrid"></div>
+				<div class="dialog-actions">
+					<span class="bulk-info" id="gauntletInfo" style="margin-right:auto"></span>
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveGauntletsBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="levelsDialog" class="wide">
+			<form method="dialog" id="levelsForm">
+				<div class="dialog-head">
+					<h2>Level Progress</h2>
+					<button type="button" class="icon-btn" id="levelsClose" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info">Set the best percent for normal and practice mode, the coins you collected and whether the level is completed. Percent is 0 to 100. Levels without an entry in GLM_01 cannot have a percent.</p>
+				<div class="quick-tools"><button type="button" class="btn btn-outline" id="levelsAll">100% Everything</button></div>
+				<div id="levelsBody"></div>
+				<div class="dialog-actions">
+					<span class="bulk-info" id="levelsCount" style="margin-right:auto"></span>
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveLevelsBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="levelDialog" class="wide">
+			<div class="dialog-head">
+				<h2 id="levelTitle">
+					<span class="ttxt">Edit level</span>
+				</h2>
+				<button class="icon-btn" id="levelClose" aria-label="Close">×</button>
+			</div>
+			<div id="levelSoon">
+				<p class="bulk-info"><b>Coming soon.</b> The level editor is not available yet.</p>
+			</div>
+			<div id="levelGo" hidden>
+				<p class="bulk-info">Open the level editor website?</p>
+				<p class="bulk-info"><a id="levelGoLink" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+				<div class="dialog-actions"><button class="btn btn-quiet" id="levelCancel">Not Now</button></div>
+			</div>
+			<p class="bulk-info">Export this level:</p>
+			<div class="dialog-actions">
+				<button class="btn btn-outline" id="lvExp_gmd">Export .gmd</button>
+				<button class="btn btn-outline" id="lvExp_gdlvl">Export .gdlvl</button>
+			</div>
+		</dialog>
+		<dialog id="unlockDialog" class="wide">
+			<form method="dialog" id="unlockForm">
+				<div class="dialog-head">
+					<h2>Unlock Icons And Colours</h2>
+					<button type="button" class="icon-btn" id="unlockClose" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info">Pick the sets to change. Unlock adds every item of the set as owned. Lock removes them.</p>
+				<div class="quick-tools">
+					<select class="field" id="unlockMode"><option value="unlock">Mode: Unlock</option><option value="lock">Mode: Lock</option></select>
+					<button type="button" class="btn btn-outline" id="unlockAll">Select All</button>
+					<button type="button" class="btn btn-quiet" id="unlockNone">Clear</button>
+				</div>
+				<div class="lv-grid" id="unlockBody"></div>
+				<div class="dialog-actions">
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveUnlockBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="progDialog">
+			<form method="dialog" id="progForm">
+				<div class="dialog-head">
+					<h2 id="progTitle"><span class="ttxt">Edit progress</span></h2>
+					<button class="icon-btn" value="cancel" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info" id="progInfo"></p>
+				<label class="field-label" for="progNormal">Normal mode (%)</label>
+				<input id="progNormal" class="field" type="text" inputmode="numeric" placeholder="0 - 100" autocomplete="off">
+				<label class="field-label" for="progPractice">Practice mode (%)</label>
+				<input id="progPractice" class="field" type="text" inputmode="numeric" placeholder="0 - 100" autocomplete="off">
+				<div class="field-label">Coins collected</div>
+				<div class="prog-coins">
+					<label class="check-row"><input type="checkbox" data-coin="1"> Coin 1</label>
+					<label class="check-row"><input type="checkbox" data-coin="2"> Coin 2</label>
+					<label class="check-row"><input type="checkbox" data-coin="3"> Coin 3</label>
+				</div>
+				<p class="field-error" id="progError" role="alert"></p>
+				<div class="dialog-actions">
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveProgBtn" value="save">Apply</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="bulkDialog">
+			<form method="dialog" id="bulkForm">
+				<div class="dialog-head">
+					<h2 id="bulkTitle">
+						<span class="ttxt">Edit selected</span>
+					</h2>
+					<button class="icon-btn" value="cancel" aria-label="Close">×</button>
+				</div>
+				<p class="bulk-info" id="bulkInfo"></p>
+				<label class="field-label" for="bulkMode">Action</label>
+				<select id="bulkMode" class="field">
+					<option value="set">Set All To This Value</option>
+					<option value="add">Add To Each Number</option>
+					<option value="sub">Subtract From Each Number</option>
+					<option value="mul">Multiply Each Number By</option>
+				</select>
+				<div id="bulkValueWrap">
+					<label class="field-label" for="bulkValue">Value</label>
+					<textarea id="bulkValue" class="field value-field" rows="3"></textarea>
+				</div>
+				<div id="bulkBoolWrap" hidden="">
+					<label class="field-label" for="bulkBool">Value</label>
+					<select id="bulkBool" class="field">
+						<option value="true">True</option>
+						<option value="false">False</option>
+					</select>
+				</div>
+				<p class="bulk-preview" id="bulkPreview"></p>
+				<p class="field-error" id="bulkError" role="alert"></p>
+				<div class="dialog-actions">
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveBulkBtn" value="save">Apply To Selected</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="addDialog">
+			<form method="dialog" id="addForm">
+				<div class="dialog-head">
+					<h2>Add Key</h2>
+					<button class="icon-btn" value="cancel" aria-label="Close">×</button>
+				</div>
+				<label class="field-label" for="addParent">Add To</label>
+				<select id="addParent" class="field"></select>
+				<label class="field-label" for="addKey">Name</label><input id="addKey" class="field" autocomplete="off" spellcheck="false"><label class="field-label" for="addType">Type</label>
+				<select id="addType" class="field">
+					<option value="s">Text</option>
+					<option value="i">Whole Number</option>
+					<option value="r">Decimal Number</option>
+					<option value="b">Boolean</option>
+					<option value="d">Group (Empty)</option>
+				</select>
+				<div id="addValueWrap">
+					<label class="field-label" for="addValue">Value</label>
+					<textarea id="addValue" class="field value-field" rows="3"></textarea>
+				</div>
+				<div id="addBoolWrap" hidden="">
+					<label class="field-label" for="addBool">Value</label>
+					<select id="addBool" class="field">
+						<option value="true">True</option>
+						<option value="false">False</option>
+					</select>
+				</div>
+				<p class="field-error" id="addError" role="alert"></p>
+				<div class="dialog-actions">
+					<button class="btn btn-quiet" value="cancel">Cancel</button>
+					<button class="btn btn-primary" id="saveAddBtn" value="save">Add Key</button>
+				</div>
+			</form>
+		</dialog>
+		<div class="toast" id="toast" role="status"></div>
+		<script src="codec.js"></script>
+		<script src="resources/gd-frames.js"></script>
+		<script src="resources/gd-icons.js"></script>
+		<script src="config.js"></script>
+		<script src="aliases.js"></script>
+		<script src="resources/gdicons.js"></script>
+		<script src="resources/gdcolors.js"></script>
+		<script src="resources/colororder.js"></script>
+		<script src="resources/achievements.js"></script>
+		<script src="iconkit.js"></script>
+		<script src="app.js"></script>
+	</body>
 </html>

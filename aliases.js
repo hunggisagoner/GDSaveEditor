@@ -5,7 +5,7 @@
     playerFrame: 'Cube icon', playerShip: 'Ship icon', playerBall: 'Ball icon', playerBird: 'UFO icon', playerDart: 'Wave icon',
     playerRobot: 'Robot icon', playerSpider: 'Spider icon', playerSwing: 'Swing icon', playerJetpack: 'Jetpack icon',
     playerColor: 'Primary colour', playerColor2: 'Secondary colour', playerColor3: 'Glow colour (-1 = same as secondary)', playerStreak: 'Trail',
-    playerShipStreak: 'Ship fire', playerDeathEffect: 'Death effect', playerIconType: 'Selected icon type', playerGlow: 'Glow enabled',
+    playerShipStreak: 'Ship fire', dpad_layout: 'Platformer D-pad layout (old)', playerDeathEffect: 'Death effect', playerIconType: 'Selected icon type', playerGlow: 'Glow enabled',
     valueKeeper: 'Game settings (gv)', unlockValueKeeper: 'Unlocks and story flags (ugv)', customObjectDict: 'Custom objects', reportedAchievements: 'Reported achievements',
     showSongMarkers: 'Show song markers', showProgressBar: 'Show progress bar', performanceMode: 'Low detail mode', clickedGarage: 'Clicked Garage',
     clickedEditor: 'Clicked Editor', clickedPractice: 'Clicked Practice', showedEditorGuide: 'Editor guide shown', showedLowDetailDialog: 'Low detail dialog shown',
@@ -27,10 +27,10 @@
     GLM_12: 'Likes data', GLM_13: 'Levels you rated', GLM_14: 'Reported levels', GLM_15: 'Demons you rated', GLM_16: 'Gauntlet level progress',
     GLM_17: 'Current weekly ID', GLM_18: 'Saved level folders', GLM_19: 'Local level folders', GLM_20: 'Smart templates', GLM_21: 'Saved lists (removed after 2.200)',
     GLM_22: 'Favourited lists', GLM_23: 'Current event ID',
-    GS_value: 'Player stats', GS_completed: 'Completed levels', GS_3: 'Level coins (unverified)', GS_4: 'Level coins (verified)', GS_5: 'Map pack stars',
+    GS_value: 'Player stats', GS_completed: 'Completed levels', GS_3: 'Level coins (verified)', GS_4: 'Level coins (pending)', GS_5: 'Map pack stars',
     GS_6: 'Shop purchases', GS_7: 'Level best %', GS_8: 'Unused', GS_9: 'Stars from downloaded levels', GS_10: 'Official level best %',
     GS_11: 'Timely chest rewards', GS_12: 'Active quests', GS_14: 'Challenge and daily diamonds', GS_15: 'Upcoming quests', GS_16: 'Daily/weekly best %',
-    GS_17: 'Daily/weekly stars', GS_18: 'Gauntlet level best %', GS_19: 'Treasure Room rewards', GS_20: 'Demon keys (lifetime)', GS_21: 'Gauntlet and demon quest rewards',
+    GS_17: 'Daily/weekly stars', GS_18: 'Gauntlet level best %', GS_19: 'Treasure Room rewards', GS_20: 'Demon keys earned from orbs', GS_21: 'Gauntlet and demon quest rewards',
     GS_22: 'GD World ad rewards', GS_23: 'Gauntlet level best % (2)', GS_24: 'Daily/weekly best % (2)', GS_25: 'Weekly demon rewards', GS_26: 'Active path',
     GS_27: 'List rewards', GS_28: 'Enabled items', GS_29: 'Path bug fix', GS_30: 'Secret Room (Wraith) rewards', GS_31: 'Event chest rewards', GS_32: 'Unlocked gauntlets (unused)',
     LLM_01: 'Local levels', LLM_02: 'Binary version (local levels)', LLM_03: 'Local lists',
@@ -40,12 +40,12 @@
   const STATS = {
     1: 'Total jumps', 2: 'Total attempts', 3: 'Completed official levels', 4: 'Completed online levels', 5: 'Completed demons',
     6: 'Stars', 7: 'Completed map packs', 8: 'Secret coins', 9: 'Players destroyed (menu)', 10: 'Liked/disliked levels',
-    11: 'Rated levels', 12: 'User coins', 13: 'Diamonds (total)', 14: 'Current orbs', 15: 'Completed daily levels',
-    16: 'Shadow shards', 17: 'Poison shards', 18: 'Fire shards', 19: 'Ice shards', 20: 'Lava shards', 21: 'Keys (current)',
+    11: 'Rated levels', 12: 'User coins', 13: 'Diamonds (total earned)', 14: 'Current orbs', 15: 'Completed daily levels',
+    16: 'Fire shards', 17: 'Ice shards', 18: 'Poison shards', 19: 'Shadow shards', 20: 'Lava shards', 21: 'Demon keys (current)',
     22: 'Total orbs collected', 23: 'Earth shards', 24: 'Blood shards', 25: 'Metal shards', 26: 'Light shards', 27: 'Soul shards',
-    28: 'Moons', 29: 'Diamond shards', 30: 'Fire path progress', 31: 'Ice path progress', 32: 'Poison path progress',
+    28: 'Moons', 29: 'Diamond shards (spendable)', 30: 'Fire path progress', 31: 'Ice path progress', 32: 'Poison path progress',
     33: 'Shadow path progress', 34: 'Lava path progress', 35: 'Earth path progress', 36: 'Blood path progress', 37: 'Metal path progress',
-    38: 'Light path progress', 39: 'Soul path progress', 40: 'Completed gauntlets', 41: 'List rewards', 42: 'Completed insane levels (unverified)', 43: 'Event keys (unverified)',
+    38: 'Light path progress', 39: 'Soul path progress', 40: 'Completed gauntlets', 41: 'List rewards', 42: 'Completed insane levels', 43: 'Gold keys (current)',
     unique_secretB03: 'Glubfub coin', unique_secret04: 'Official level page secret coin', unique_secret06: 'Sparky coin'
   };
 
@@ -91,7 +91,7 @@
     18: 'Online levels unlocked in GD World', 19: 'Demon found in Demon Room', 20: 'Community shop unlocked', 21: 'PotBor dialogue', 22: 'YouTube chest',
     23: 'Facebook chest', 24: 'Twitter chest', 25: 'Explorers unlocked', 26: 'Twitch chest', 27: 'Discord chest', 28: 'Tower clicked', 29: 'Tower entered',
     30: 'Terms of service accepted', 31: 'Zolguroth encountered', 32: 'Reddit chest', 33: 'Tower floor 1 completed', 34: 'Diamond shop unlocked',
-    35: 'Mechanic unlocked', 36: 'Mechanic dialogue', 37: 'Diamond shopkeeper dialogue', 38: 'Unknown (undocumented, added after 2.2)'
+    35: 'Mechanic unlocked', 36: 'Mechanic dialogue', 37: 'Diamond shopkeeper dialogue', 38: 'Wraith dialogue'
   };
 
   const DONE = [
@@ -685,12 +685,12 @@
     k64: 'Total coins', k65: 'Coins verified', k66: 'Requested stars', k67: 'Capacity string', k68: 'Triggered anti-cheat', k69: 'High object count', k71: 'Mana orb %',
     k72: 'Has low detail mode', k73: 'Low detail mode on', k74: 'Daily/weekly ID', k75: 'Epic rating (0 none, 1 epic, 2 legendary, 3 mythic)', k76: 'Demon type', k77: 'Is gauntlet level', k78: 'Alt game level',
     k79: 'Unlisted', k80: 'Seconds spent editing', k81: 'Seconds spent editing (copies)', k82: 'Favourited', k83: 'Level order', k84: 'Level folder', k85: 'Clicks',
-    k86: 'Play time', k87: 'Level seed', k88: 'Level progress', k89: 'Verification check', k90: 'Leaderboard %', k91: 'Locked editor layers', k92: 'Unknown (GDL22)', k93: 'Unlimited objects enabled',
+    k86: 'Best attempt time', k87: 'Classic leaderboard seed', k88: 'Leaderboard scores', k89: 'Leaderboard valid', k90: 'Leaderboard %', k91: 'Locked editor layers', k92: 'Unknown (GDL22)', k93: 'Unlimited objects enabled',
     k94: 'Unlisted (friends only)', k95: 'Verification time (physics steps, 240/s)', k101: 'Saved camera positions', k102: 'Preview lock X', k103: 'Preview lock Y', k104: 'Song list', k105: 'SFX list',
     k106: 'Song size (unused)', k107: 'Best time', k108: 'Best points', k109: 'Local best times', k110: 'Local best points', k111: 'Platformer seed', k112: 'No shake',
     k115: 'Ticks (best time)', k116: 'Ticks (best points)', k117: 'Clicks (best time)', k118: 'Clicks (best points)', k119: 'Inputs (best time)', k120: 'Inputs (best points)',
     k121: 'Coins (best time)', k122: 'Coins (best points)', k123: 'Time saved', k124: 'Points saved', k125: 'Click-between-steps override',
-    kI1: 'Editor camera X', kI2: 'Editor camera Y', kI3: 'Editor camera zoom', kI4: 'Build tab page', kI5: 'Build tab', kI6: 'Build tab pages', kI7: 'Editor layer',
+    kI1: 'Editor camera X', kI2: 'Editor camera Y', kI3: 'Editor camera zoom', kI4: 'Build tab page', kI5: 'Build tab', kI6: 'Recent build tab pages (tab → page)', kI7: 'Editor layer',
     kCEK: 'Encoder key (4 = level)'
   };
   const LEVEL_TOPS = new Set(['GLM_01', 'GLM_02', 'GLM_03', 'GLM_10', 'GLM_16', 'LLM_01']);
@@ -752,7 +752,7 @@
   };
   const ICONS = {
     i: 'Cube icon', ship: 'Ship icon', ball: 'Ball icon', bird: 'UFO icon', dart: 'Wave icon', robot: 'Robot icon', spider: 'Spider icon', swing: 'Swing icon', jetpack: 'Jetpack icon',
-    special: 'Trail', c0: 'Primary colour', c1: 'Secondary colour', death: 'Death effect', shipstreak: 'Ship fire'
+    special: 'Trail', c0: 'Secondary colour', c1: 'Primary colour', death: 'Death effect', shipstreak: 'Ship fire'
   };
   const unlockIcon = (k) => { const m = /^([a-z]+\d?)_(\d+)$/.exec(k); return m && ICONS[m[1]] ? `${ICONS[m[1]]} ${m[2]} unlocked` : ''; };
   const OLD_ITEMS = { '17_12': 'Music unlocker', '18_12': 'Slow robot walk', '19_12': 'Fast robot run', '20_12': 'Spider Naruto run', '21_12': 'Music customizer' };
@@ -797,6 +797,7 @@
     const segs = parent.split('/').map((s) => s.replace(/#\d+$/, ''));
     const root = segs[1];
     const last = segs[segs.length - 1];
+    if (depth === 3 && last === 'kI6' && /^\d+$/.test(key)) return `Build tab ${key}: last page`;
     if (depth === 2) {
       if (LEVEL_TOPS.has(root)) return LEVEL[key] || '';
       if (LIST_TOPS.has(root)) return LIST[key] || '';
@@ -809,7 +810,7 @@
         if (key === 'kCEK') return 'Encoder key (8 = reward item)';
         if (key === '1' || key === '2') {
           if (root === 'GS_11') return key === '1' ? 'Chest ID' : 'Chest type (1 = 4-hour, 2 = 24-hour)';
-          return `Reward item field ${key}`;
+          return key === '1' ? 'Chest ID' : 'Reward type (-1 = custom)';
         }
         if (key === '3') return 'Reward objects';
       }
@@ -849,5 +850,24 @@
     return BY_ID[top] ? BY_ID[top](key) : '';
   }
 
-  globalThis.GDAliases = { of, STATS };
+  /* short meaning of a value, shown beside it */
+  function hint(e) {
+    if (e.group || !e.parent) return '';
+    const segs = e.parent.split('/').map((s) => s.replace(/#\d+$/, '')), root = segs[1], last = segs[segs.length - 1];
+    if (REWARD_TOPS.has(root)) {
+      if (e.key === '1' && /^k_\d+$/.test(last)) return ITEM_TYPE[e.value] || '';
+    }
+    if (LEVEL_TOPS.has(root) && e.depth === 2) {
+      const L = { 23: ['Tiny', 'Short', 'Medium', 'Long', 'XL', 'Platformer'], 21: [, 'Official', 'Local', 'Saved', 'Online'], 75: ['Not epic', 'Epic', 'Legendary', 'Mythic'] };
+      if (e.key === 'k23' || e.key === 'k21' || e.key === 'k75') return L[e.key.slice(1)][+e.value] || '';
+      if ((e.key === 'k80' || e.key === 'k81') && /^\d+$/.test(e.value)) { const s = +e.value, h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h ? h + 'h ' : ''}${m}m ${s % 60}s`; }
+      if (e.key === 'k3' && e.value) { try { const t = atob(e.value.replace(/-/g, '+').replace(/_/g, '/')); return `"${t.slice(0, 50)}${t.length > 50 ? '…' : ''}"`; } catch (err) { return ''; } }
+      if (e.key === 'k4') return e.value.startsWith('H4sI') ? 'gzip level data' : '';
+      if (e.key === 'k34') return e.value.startsWith('H4sI') ? 'gzip replay' : '';
+    }
+    if (root === 'valueKeeper' && /^gv_/.test(e.key) && (e.value === '1' || e.value === '0')) return e.value === '1' ? 'On' : 'Off';
+    return '';
+  }
+
+  globalThis.GDAliases = { of, hint, STATS };
 })();
